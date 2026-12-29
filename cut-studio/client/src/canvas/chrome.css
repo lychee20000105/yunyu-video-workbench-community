@@ -1,0 +1,15 @@
+/* 只调整开启额外标签时的紧凑顶栏，不改变四标签降级状态。 */
+.top-chrome[data-canvas="true"] .top-chrome-left > .font-serif {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1480px) {
+  .top-chrome[data-canvas="true"] .workspace-switcher .kbd { display: none; }
+  .top-chrome[data-canvas="true"] .workspace-tab-btn { padding-inline: 9px; gap: 4px; }
+  .top-chrome[data-canvas="true"] .top-chrome-right { gap: 4px; }
+}
+@media (max-width: 1220px) {
+  .top-chrome[data-canvas="true"] .workspace-tab-btn { padding-inline: 7px; }
+  .top-chrome[data-canvas="true"] .top-chrome-left > .font-serif { display: none; }
+}

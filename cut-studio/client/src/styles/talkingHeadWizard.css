@@ -1,0 +1,190 @@
+.hero-main-card .aroll-entry {
+  height: 42px;
+  border-radius: 12px;
+  font-size: 14px;
+  padding-inline: 18px;
+}
+
+.aroll-dialog {
+  width: min(890px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xl);
+  color: var(--ink-primary);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+}
+
+.aroll-dialog::backdrop {
+  background: rgba(15, 14, 13, .56);
+  backdrop-filter: blur(10px);
+}
+
+.aroll-dialog h2 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+.aroll-dialog p {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.aroll-dialog p[role="alert"] {
+  color: var(--status-danger);
+}
+
+.aroll-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: clamp(360px, 60vh, 505px);
+}
+
+.aroll-library {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-subtle);
+  border-right: 1px solid var(--border-hairline);
+  min-width: 0;
+  min-height: 0;
+}
+
+.aroll-search {
+  position: relative;
+  margin: 18px 18px 10px;
+}
+
+.aroll-search svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+}
+
+.aroll-search .input {
+  padding-left: 34px;
+}
+
+.aroll-list {
+  min-height: 0;
+  padding: 0 18px 18px;
+  overflow-y: auto;
+}
+
+.aroll-list p, .aroll-list > .btn {
+  margin: 10px auto;
+  text-align: center;
+  display: block;
+}
+
+.aroll-source {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  margin-bottom: 6px;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 11px;
+  text-align: left;
+}
+
+.aroll-source img {
+  width: 82px;
+  height: 50px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--stage-inner);
+}
+
+.aroll-source:hover, .aroll-source[aria-pressed="true"] {
+  border-color: var(--accent-amber);
+}
+
+.aroll-source[aria-pressed="true"] {
+  background: var(--accent-amber-soft);
+}
+
+.aroll-source svg, .aroll-selection svg {
+  color: var(--accent-amber);
+  flex-shrink: 0;
+}
+
+.aroll-source strong, .aroll-source small, .aroll-selection strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.aroll-source small {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.aroll-fields {
+  border: 0;
+  margin: 0;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.aroll-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.aroll-fields textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.aroll-selection, .aroll-dialog footer, .aroll-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aroll-dialog footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-hairline);
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.aroll-dialog footer .btn {
+  flex-shrink: 0;
+}
+
+.aroll-progress {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.aroll-progress progress {
+  width: 80px;
+  accent-color: var(--accent-amber);
+}
+
+@media (max-width: 760px) {
+  .aroll-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 210px auto;
+    height: auto;
+  }
+}

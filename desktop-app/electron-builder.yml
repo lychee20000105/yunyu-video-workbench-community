@@ -1,0 +1,28 @@
+appId: cloud.yunyu.shortvideo.factory.client
+productName: 云屿短视频工厂
+copyright: Copyright © Yunyu Photography
+directories:
+  output: dist/desktop-client
+electronDist: node_modules/electron/dist
+files:
+  - desktop-app/**
+  - package.json
+  - assets/**
+extraMetadata:
+  main: desktop-app/main.js
+win:
+  icon: desktop-app/icon.ico
+  executableName: YunyuShortvideoFactory
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  include: desktop-app/installer.nsh
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: 云屿短视频工厂
+  uninstallDisplayName: 云屿短视频工厂

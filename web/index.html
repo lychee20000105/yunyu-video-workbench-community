@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f5f3" />
+    <link rel="icon" type="image/svg+xml" href="/web/favicon.svg" />
+    <title>云屿内容运营 Agent</title>
+    <script type="module" crossorigin src="/web/assets/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/web/assets/app.css">
+  </head>
+  <body>
+    <div id="app-boot" role="status" aria-live="polite" aria-label="正在打开云屿工作台">
+      <div class="boot-shell">
+        <span class="boot-mark" aria-hidden="true">云</span>
+        <div class="boot-main">
+          <div class="boot-brand"><strong>云屿短视频工厂</strong><small>内容运营与生产</small></div>
+          <h1 id="boot-title">正在连接云屿服务</h1>
+          <p id="boot-detail">正在验证登录状态并准备当前账号的工作区。</p>
+          <div class="boot-progress" aria-hidden="true"><span></span></div>
+          <ol class="boot-steps">
+            <li data-boot-step="verify" class="active">验证登录</li>
+            <li data-boot-step="workspace">恢复工作区</li>
+            <li data-boot-step="ready">打开页面</li>
+          </ol>
+          <p class="boot-slow">连接时间比平时更长。请保持网络连接，系统会继续自动重试。</p>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <noscript><p class="noscript-message">需要启用 JavaScript 才能打开工作台。</p></noscript>
+  </body>
+</html>

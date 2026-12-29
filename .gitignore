@@ -1,0 +1,63 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Local media, generated output, and private voice samples
+data/
+output/
+项目/
+assets/video_library/
+assets/music_library/
+tmp/
+logs/
+dist/
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+secret/
+*.secret
+*.secrets
+secret.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# OS/editor noise
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.playwright-cli/
+.firecrawl/
+NVIDIA Corporation/
+
+# Added by XiaoYun safe Git bootstrap
+build/
+coverage/
+!.env.*.example
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# Self-generated template preview clips are distributed with the app.
+# They contain no customer or third-party media; see the adjacent LICENSE.md.
+!assets/template_previews/*.mp4
+
+# 个人环境与剪辑台构建目录
+**/.env
+**/.venv/
+**/node_modules/
+cut-studio/web_dist/
+.DS_Store

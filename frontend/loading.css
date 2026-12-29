@@ -1,0 +1,65 @@
+:root { color-scheme: light; }
+      html, body { min-height: 100%; margin: 0; background: #f3f5f3; }
+      #app-boot {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        color: #18211c;
+        background: #f3f5f3;
+        font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        transition: opacity 180ms ease, visibility 180ms ease;
+      }
+      #app-boot.is-ready { visibility: hidden; opacity: 0; pointer-events: none; }
+      body:has(#root > .app-shell) #app-boot { visibility: hidden; opacity: 0; pointer-events: none; }
+      .boot-shell {
+        width: min(680px, 100%);
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .boot-mark {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        color: #fff;
+        background: #1f6b48;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .boot-brand { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+      .boot-brand strong { font-size: 13px; }
+      .boot-brand small { color: #68736c; font-size: 10px; }
+      .boot-main { min-width: 0; padding-top: 22px; }
+      .boot-main h1 { margin: 0; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.25; letter-spacing: 0; }
+      .boot-main > p { max-width: 52ch; margin: 9px 0 0; color: #68736c; font-size: 12px; line-height: 1.7; }
+      .boot-progress { position: relative; height: 3px; margin-top: 22px; overflow: hidden; border-radius: 999px; background: #dce3de; }
+      .boot-progress span { position: absolute; inset: 0 auto 0 0; width: 34%; border-radius: inherit; background: #1f6b48; }
+      .boot-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+      .boot-steps li { display: flex; align-items: center; gap: 7px; min-width: 0; color: #7b857f; font-size: 10px; }
+      .boot-steps li::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border: 1px solid #b9c4bc; border-radius: 50%; background: #f3f5f3; }
+      .boot-steps li.active { color: #1f6b48; font-weight: 700; }
+      .boot-steps li.active::before { border-color: #1f6b48; background: #1f6b48; box-shadow: 0 0 0 4px rgba(31, 107, 72, .1); }
+      .boot-steps li.done { color: #3d6851; }
+      .boot-steps li.done::before { border-color: #1f6b48; background: #1f6b48; }
+      .boot-slow { display: none; margin-top: 18px; color: #956312; font-size: 10px; line-height: 1.6; }
+      #app-boot.is-slow .boot-slow { display: block; }
+      @media (prefers-reduced-motion: no-preference) {
+        .boot-progress span { animation: boot-scan 1.35s ease-in-out infinite alternate; }
+        @keyframes boot-scan { from { transform: translateX(-75%); } to { transform: translateX(270%); } }
+      }
+      @media (max-width: 520px) {
+        #app-boot { padding: 20px; place-items: start center; }
+        .boot-shell { margin-top: 12vh; grid-template-columns: 42px minmax(0, 1fr); gap: 13px; }
+        .boot-mark { width: 42px; height: 42px; border-radius: 10px; font-size: 17px; }
+        .boot-brand { display: block; }
+        .boot-brand small { display: block; margin-top: 3px; }
+        .boot-main { padding-top: 14px; }
+        .boot-steps { grid-template-columns: 1fr; gap: 7px; }
+      }
+.noscript-message { padding: 24px; }

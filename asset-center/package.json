@@ -1,0 +1,1 @@
+{"name":"yunyu-board-study","version":"0.1.0","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@phosphor-icons/react":"2.1.10","@xyflow/react":"13.1.0","react":"19.3.1","react-dom":"19.3.1"},"devDependencies":{"esbuild":"0.25.12","playwright":"1.56.1"}}

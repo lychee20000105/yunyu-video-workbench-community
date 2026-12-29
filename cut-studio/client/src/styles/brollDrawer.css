@@ -1,0 +1,69 @@
+.br-drawer {
+  margin: 0 0 0 auto;
+  padding: 22px;
+  width: min(480px, 96vw);
+  max-height: 100vh;
+  height: 100vh;
+  border: 0;
+  border-left: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+}
+
+.br-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.br-drawer::backdrop { background: rgba(15, 14, 13, .4); }
+.br-drawer > * { flex-shrink: 0; }
+.br-drawer header, .br-actions, .br-drawer .br-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.br-drawer header { justify-content: space-between; }
+.br-drawer h2 { font-size: 21px; margin: 0; }
+.br-drawer p { font-size: 12px; margin: 0; color: var(--ink-secondary); overflow-wrap: anywhere; }
+.br-drawer p[role=alert] { color: var(--status-danger); }
+.br-orphans { display: grid; gap: 8px; max-height: 30vh; overflow-y: auto; }
+.br-orphans > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.br-orphans span { overflow-wrap: anywhere; }
+.br-orphans button { flex-shrink: 0; }
+.br-options { max-height: 45vh; overflow-y: auto; }
+.br-options, .br-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.br-options button {
+  border-radius: var(--radius-md);
+  padding: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 112px;
+  font-size: 12px;
+}
+
+.br-options button:hover, .br-options button[aria-pressed=true] {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.br-options img { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; border-radius: 7px; }
+.br-options small { color: var(--ink-muted); }
+.br-options strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-drawer .br-fields { padding: 0; margin: 0; border: 0; }
+.br-drawer .br-fields label { display: grid; gap: 5px; font-size: 12px; color: var(--ink-secondary); }
+.br-drawer .br-fields input[type=number] { width: 100%; font-variant-numeric: tabular-nums; }
+.br-actions { justify-content: flex-end; border-top: 1px solid var(--border-hairline); padding-top: 14px; }

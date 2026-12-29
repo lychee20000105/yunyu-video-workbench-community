@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>云屿账号环境自检</title>
+    <style>
+      :root { color-scheme: light; }
+      html, body { margin: 0; height: 100%; background: #f4f6f4; color: #1d2b22; font: 13px/1.7 "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; }
+      body { display: grid; place-items: center; }
+      main { max-width: 440px; padding: 24px; text-align: center; }
+      h1 { margin: 0 0 8px; font-size: 15px; }
+      p { margin: 0; color: #5a6b60; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>云屿账号环境自检</h1>
+      <p>本页只读取浏览器对外暴露的公开信号，用于隐私与泄漏排查，不会修改任何环境参数。</p>
+    </main>
+    <script>
+      (function () {
+        "use strict";
+
+        var FONT_PROBES = [
+          "Arial", "Arial Black", "Arial Narrow", "Bahnschrift", "Calibri", "Cambria", "Candara",
+          "Comic Sans MS", "Consolas", "Constantia", "Corbel", "Courier New", "Ebrima",
+          "Franklin Gothic Medium", "Gabriola", "Gadugi", "Georgia", "Impact", "Ink Free",
+          "Javanese Text", "Leelawadee UI", "Lucida Console", "Lucida Sans Unicode",
+          "Malgun Gothic", "Marlett", "Microsoft Himalaya", "Microsoft JhengHei",
+          "Microsoft New Tai Lue", "Microsoft PhagsPa", "Microsoft Sans Serif", "Microsoft Tai Le",
+          "Microsoft YaHei", "Microsoft Yi Baiti", "MingLiU-ExtB", "Mongolian Baiti", "MS Gothic",
+          "MV Boli", "Myanmar Text", "Nirmala UI", "Palatino Linotype", "Segoe MDL2 Assets",
+          "Segoe Print", "Segoe Script", "Segoe UI", "Segoe UI Emoji", "Segoe UI Historic",
+          "Segoe UI Symbol", "Segoe UI Variable", "SimSun", "Sitka", "Sylfaen", "Symbol",
+          "Tahoma", "Times New Roman", "Trebuchet MS", "Verdana", "Webdings", "Wingdings",
+          "Yu Gothic", "宋体", "黑体", "楷体", "仿宋", "微软雅黑", "苹方", "PingFang SC",
+          "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "思源黑体",
+          "WenQuanYi Micro Hei", "DejaVu Sans", "Ubuntu", "Roboto", "Helvetica Neue",
+        ];
+        var BASE_FONT_FAMILIES = ["monospace", "sans-serif", "serif"];
+
+        function fnv1a(value) {
+          var text = String(value === null || value === undefined ? "" : value);
+          var hash = 0x811c9dc5;
+          for (var index = 0; index < text.length; index += 1) {
+            hash ^= text.charCodeAt(index);
+            hash = Math.imul(hash, 0x01000193) >>> 0;
+          }
+          return hash.toString(16).padStart(8, "0");
+        }
+
+        function attempt(callback, fallback) {
+          try {
+            var value = callback();
+            return value === undefined ? fallback : value;
+          } catch (error) {
+            return fallback;
+          }
+        }
+
+        function settleWithin(promise, milliseconds, onTimeout) {
+          return new Promise(function (resolve) {
+            var settled = false;
+            var timer = setTimeout(function () {
+              if (settled) return;
+              settled = true;
+              resolve(typeof onTimeout === "function" ? onTimeout() : onTimeout);
+            }, milliseconds);
+            function finish(value) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve(value);
+            }
+            Promise.resolve(promise).then(finish, function (error) {
+              finish({ ok: false, reason: String((error && error.message) || error || "读取失败") });
+            });
+          });
+        }
+
+        function readCanvas() {
+          return attempt(function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = 260;
+            canvas.height = 60;
+            var context = canvas.getContext("2d");
+            if (!context) return { ok: false, reason: "浏览器未提供 2D 画布上下文" };
+            context.textBaseline = "alphabetic";
+            context.font = "16px Arial";
+            context.fillStyle = "#f60";
+            context.fillRect(10, 10, 120, 30);
+            context.fillStyle = "#069";
+            context.fillText("Yunyu audit 0123456789", 12, 26);
+            context.fillStyle = "rgba(102, 204, 0, 0.7)";
+            context.fillText("Yunyu audit 0123456789", 14, 40);
+            var encoded = canvas.toDataURL();
+            return { ok: true, hash: fnv1a(encoded), bytes: encoded.length };
+          }, { ok: false, reason: "Canvas 读取被浏览器或扩展拦截" });
+        }
+
+        function readWebgl() {
+          return attempt(function () {
+            var canvas = document.createElement("canvas");
+            var context = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+            if (!context) return { ok: false, reason: "浏览器未提供 WebGL 上下文" };
+            var debugInfo = context.getExtension("WEBGL_debug_renderer_info");
+            var attributes = context.getContextAttributes() || {};
+            return {
+              ok: true,
+              vendor: String((debugInfo ? context.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : context.getParameter(context.VENDOR)) || ""),
+              renderer: String((debugInfo ? context.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : context.getParameter(context.RENDERER)) || ""),
+              version: String(context.getParameter(context.VERSION) || ""),
+              shadingLanguageVersion: String(context.getParameter(context.SHADING_LANGUAGE_VERSION) || ""),
+              maxTextureSize: Number(context.getParameter(context.MAX_TEXTURE_SIZE) || 0),
+              maxRenderbufferSize: Number(context.getParameter(context.MAX_RENDERBUFFER_SIZE) || 0),
+              antialias: Boolean(attributes.antialias),
+              extensionCount: (context.getSupportedExtensions() || []).length,
+            };
+          }, { ok: false, reason: "WebGL 读取被浏览器或扩展拦截" });
+        }
+
+        function readWebgpu() {
+          if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") {
+            return Promise.resolve({ ok: false, reason: "浏览器未启用 WebGPU" });
+          }
+          return settleWithin(
+            navigator.gpu.requestAdapter().then(function (adapter) {
+              if (!adapter) return { ok: false, reason: "没有可用的 WebGPU 适配器" };
+              var info = typeof adapter.info === "object" && adapter.info ? adapter.info : {};
+              return {
+                ok: true,
+                vendor: String(info.vendor || ""),
+                architecture: String(info.architecture || ""),
+                device: String(info.device || ""),
+                description: String(info.description || ""),
+              };
+            }),
+            2500,
+            function () { return { ok: false, reason: "WebGPU 适配器读取超时" }; },
+          );
+        }
+
+        function readAudio() {
+          var OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          if (!OfflineContext) return Promise.resolve({ ok: false, reason: "浏览器未提供离线音频上下文" });
+          return settleWithin(
+            new Promise(function (resolve, reject) {
+              var context = new OfflineContext(1, 44100, 44100);
+              var oscillator = context.createOscillator();
+              var compressor = context.createDynamicsCompressor();
+              oscillator.type = "triangle";
+              oscillator.frequency.value = 10000;
+              compressor.threshold.value = -50;
+              compressor.knee.value = 40;
+              compressor.ratio.value = 12;
+              compressor.attack.value = 0;
+              compressor.release.value = 0.25;
+              oscillator.connect(compressor);
+              compressor.connect(context.destination);
+              oscillator.start(0);
+              context.oncomplete = function (event) {
+                try {
+                  var samples = event.renderedBuffer.getChannelData(0);
+                  var sum = 0;
+                  for (var index = 4500; index < 5000; index += 1) sum += Math.abs(samples[index]);
+                  resolve({ ok: true, sample: Number(sum.toFixed(8)), hash: fnv1a(sum.toFixed(8)) });
+                } catch (error) {
+                  reject(error);
+                }
+              };
+              context.startRendering();
+            }),
+            4000,
+            function () { return { ok: false, reason: "音频指纹计算超时" }; },
+          );
+        }
+
+        function readFonts() {
+          return attempt(function () {
+            var probe = document.createElement("span");
+            probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;font-size:72px;line-height:normal;visibility:hidden;white-space:nowrap;";
+            probe.textContent = "mmmmmmmmmmlliWWWWWW";
+            document.body.appendChild(probe);
+            var baseline = {};
+            try {
+              for (var index = 0; index < BASE_FONT_FAMILIES.length; index += 1) {
+                var family = BASE_FONT_FAMILIES[index];
+                probe.style.fontFamily = family;
+                baseline[family] = probe.offsetWidth + "x" + probe.offsetHeight;
+              }
+              var detected = [];
+              for (var probeIndex = 0; probeIndex < FONT_PROBES.length; probeIndex += 1) {
+                var name = FONT_PROBES[probeIndex];
+                for (var baseIndex = 0; baseIndex < BASE_FONT_FAMILIES.length; baseIndex += 1) {
+                  var baseFamily = BASE_FONT_FAMILIES[baseIndex];
+                  probe.style.fontFamily = "'" + name + "'," + baseFamily;
+                  if (probe.offsetWidth + "x" + probe.offsetHeight !== baseline[baseFamily]) {
+                    detected.push(name);
+                    break;
+                  }
+                }
+              }
+              return { ok: true, detected: detected, probed: FONT_PROBES.length };
+            } finally {
+              probe.remove();
+            }
+          }, { ok: false, reason: "字体探测未能执行", detected: [], probed: FONT_PROBES.length });
+        }
+
+        function readIceCandidates() {
+          if (typeof window.RTCPeerConnection !== "function") {
+            return Promise.resolve({ ok: false, reason: "浏览器未提供 WebRTC 接口", candidates: [] });
+          }
+          return new Promise(function (resolve) {
+            var candidates = [];
+            var connection;
+            var finished = false;
+            function finish(reason) {
+              if (finished) return;
+              finished = true;
+              try {
+                connection.close();
+              } catch (error) {
+                /* the connection may already be closed */
+              }
+              resolve({ ok: true, reason: reason || "", candidates: Array.from(new Set(candidates)) });
+            }
+            try {
+              connection = new RTCPeerConnection({ iceServers: [] });
+            } catch (error) {
+              resolve({ ok: false, reason: String((error && error.message) || error || "WebRTC 初始化失败"), candidates: [] });
+              return;
+            }
+            connection.onicecandidate = function (event) {
+              if (!event.candidate) {
+                finish("已收集完毕");
+                return;
+              }
+              var value = String(event.candidate.candidate || "").trim();
+              if (value) candidates.push(value);
+            };
+            try {
+              connection.createDataChannel("yunyu-audit");
+            } catch (error) {
+              /* a data channel is not required for candidate gathering */
+            }
+            connection.createOffer().then(function (offer) {
+              return connection.setLocalDescription(offer);
+            }).catch(function () {
+              finish("未能创建本地描述");
+            });
+            setTimeout(function () { finish("收集超时"); }, 3000);
+          });
+        }
+
+        function readUserAgentData() {
+          var data = navigator.userAgentData;
+          if (!data) return Promise.resolve({ available: false });
+          var base = {
+            available: true,
+            mobile: Boolean(data.mobile),
+            platform: String(data.platform || ""),
+            brands: Array.from(data.brands || []).map(function (item) {
+              return String(item.brand || "") + " " + String(item.version || "");
+            }),
+          };
+          if (typeof data.getHighEntropyValues !== "function") return Promise.resolve(base);
+          return settleWithin(
+            data.getHighEntropyValues(["architecture", "bitness", "fullVersionList", "model", "platformVersion", "uaFullVersion", "wow64"]).then(function (values) {
+              return {
+                available: true,
+                mobile: base.mobile,
+                platform: base.platform,
+                brands: base.brands,
+                architecture: String(values.architecture || ""),
+                bitness: String(values.bitness || ""),
+                model: String(values.model || ""),
+                platformVersion: String(values.platformVersion || ""),
+                wow64: Boolean(values.wow64),
+                fullVersionList: Array.from(values.fullVersionList || []).map(function (item) {
+                  return String(item.brand || "") + " " + String(item.version || "");
+                }),
+              };
+            }),
+            3000,
+            function () {
+              return { available: true, mobile: base.mobile, platform: base.platform, brands: base.brands, note: "高熵值读取超时" };
+            },
+          );
+        }
+
+        function readVoices() {
+          return settleWithin(
+            new Promise(function (resolve) {
+              function collect(depth) {
+                var voices = [];
+                try {
+                  voices = Array.from(window.speechSynthesis.getVoices() || []);
+                } catch (error) {
+                  voices = [];
+                }
+                if (!voices.length && depth < 3) {
+                  setTimeout(function () { collect(depth + 1); }, 180);
+                  return;
+                }
+                var names = voices.map(function (voice) {
+                  return String(voice.name || "") + "|" + String(voice.lang || "");
+                });
+                resolve({ ok: true, count: names.length, hash: fnv1a(names.join(",")), sample: names.slice(0, 6) });
+              }
+              collect(0);
+            }),
+            1400,
+            function () { return { ok: false, reason: "语音列表读取超时" }; },
+          );
+        }
+
+        function readStorage() {
+          return settleWithin(
+            (navigator.storage && typeof navigator.storage.estimate === "function"
+              ? navigator.storage.estimate()
+              : Promise.reject(new Error("浏览器未提供存储配额接口"))
+            ).then(function (estimate) {
+              return { ok: true, quota: Number(estimate.quota || 0), usage: Number(estimate.usage || 0) };
+            }),
+            2000,
+            function () { return { ok: false, reason: "存储配额读取超时" }; },
+          );
+        }
+
+        function readPermissionStates() {
+          if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+            return Promise.resolve({ ok: false, reason: "浏览器未提供权限查询接口" });
+          }
+          var names = ["geolocation", "notifications", "camera", "microphone", "clipboard-read"];
+          return Promise.all(names.map(function (name) {
+            return settleWithin(
+              navigator.permissions.query({ name: name }).then(function (status) { return [name, String(status.state || "unknown")]; }),
+              900,
+              function () { return [name, "unavailable"]; },
+            );
+          })).then(function (entries) {
+            var states = {};
+            entries.forEach(function (entry) { states[entry[0]] = entry[1]; });
+            return { ok: true, states: states };
+          });
+        }
+
+        function readMediaQuery(name) {
+          return attempt(function () { return window.matchMedia(name).matches; }, null);
+        }
+
+        function readConnection() {
+          var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          if (!connection) return { available: false };
+          return {
+            available: true,
+            effectiveType: String(connection.effectiveType || ""),
+            downlink: Number(connection.downlink || 0),
+            rtt: Number(connection.rtt || 0),
+            saveData: Boolean(connection.saveData),
+          };
+        }
+
+        function readPlugins() {
+          return attempt(function () {
+            var plugins = Array.from(navigator.plugins || []).map(function (plugin) { return String(plugin.name || ""); });
+            return { count: plugins.length, names: plugins.slice(0, 8), mimeTypeCount: Number((navigator.mimeTypes || []).length || 0) };
+          }, { count: 0, names: [], mimeTypeCount: 0 });
+        }
+
+        function readIntl() {
+          return attempt(function () {
+            var resolved = Intl.DateTimeFormat().resolvedOptions();
+            return {
+              timeZone: String(resolved.timeZone || ""),
+              locale: String(resolved.locale || ""),
+              calendar: String(resolved.calendar || ""),
+              numberingSystem: String(resolved.numberingSystem || ""),
+              offsetMinutes: new Date().getTimezoneOffset(),
+              utcOffset: -new Date().getTimezoneOffset() / 60,
+            };
+          }, {});
+        }
+
+        function readScreen() {
+          return attempt(function () {
+            return {
+              width: window.screen.width,
+              height: window.screen.height,
+              availWidth: window.screen.availWidth,
+              availHeight: window.screen.availHeight,
+              colorDepth: window.screen.colorDepth,
+              pixelDepth: window.screen.pixelDepth,
+              devicePixelRatio: window.devicePixelRatio,
+              orientation: String((window.screen.orientation && window.screen.orientation.type) || ""),
+              isExtended: Boolean(window.screen.isExtended),
+            };
+          }, {});
+        }
+
+        function readViewport() {
+          return {
+            innerWidth: window.innerWidth,
+            innerHeight: window.innerHeight,
+            outerWidth: window.outerWidth,
+            outerHeight: window.outerHeight,
+            screenLeft: window.screenLeft,
+            screenTop: window.screenTop,
+          };
+        }
+
+        function readRuntime() {
+          return attempt(function () {
+            var chromium = window.navigator.userAgent.match(/Chrome\/([\d.]+)/);
+            return {
+              chromeVersion: chromium ? chromium[1] : "",
+              heapLimit: Number((window.performance && window.performance.memory && window.performance.memory.jsHeapSizeLimit) || 0),
+              hasChromeObject: typeof window.chrome === "object" && window.chrome !== null,
+              hasScheduler: Boolean(window.scheduler),
+              secureContext: Boolean(window.isSecureContext),
+              origin: String(window.location.origin || ""),
+            };
+          }, {});
+        }
+
+        function collectEnvironment() {
+          var startedAt = Date.now();
+          return Promise.all([
+            readUserAgentData(),
+            readWebgpu(),
+            readAudio(),
+            readIceCandidates(),
+            readVoices(),
+            readStorage(),
+            readPermissionStates(),
+          ]).then(function (results) {
+            var padding = attempt(function () {
+              var plugins = readPlugins();
+              var fonts = readFonts();
+              return {
+                navigator: {
+                  userAgent: String(navigator.userAgent || ""),
+                  appVersion: String(navigator.appVersion || ""),
+                  platform: String(navigator.platform || ""),
+                  product: String(navigator.product || ""),
+                  vendor: String(navigator.vendor || ""),
+                  language: String(navigator.language || ""),
+                  languages: Array.from(navigator.languages || []).map(String),
+                  hardwareConcurrency: Number(navigator.hardwareConcurrency || 0),
+                  deviceMemory: Number(navigator.deviceMemory || 0),
+                  maxTouchPoints: Number(navigator.maxTouchPoints || 0),
+                  webdriver: Boolean(navigator.webdriver),
+                  cookieEnabled: Boolean(navigator.cookieEnabled),
+                  doNotTrack: String(navigator.doNotTrack || ""),
+                  pdfViewerEnabled: Boolean(navigator.pdfViewerEnabled),
+                },
+                screen: readScreen(),
+                viewport: readViewport(),
+                intl: readIntl(),
+                graphics: { canvas: readCanvas(), webgl: readWebgl(), webgpu: results[1] },
+                media: { audio: results[2], voices: results[4] },
+                fonts: fonts,
+                plugins: plugins,
+                css: {
+                  prefersColorScheme: readMediaQuery("(prefers-color-scheme: dark)") ? "dark" : "light",
+                  prefersReducedMotion: readMediaQuery("(prefers-reduced-motion: reduce)"),
+                  colorGamut: readMediaQuery("(color-gamut: p3)") ? "p3" : readMediaQuery("(color-gamut: srgb)") ? "srgb" : "unknown",
+                  forcedColors: readMediaQuery("(forced-colors: active)"),
+                  dynamicRange: readMediaQuery("(dynamic-range: high)") ? "high" : "standard",
+                },
+                storage: results[5],
+                permissions: results[6],
+                connection: readConnection(),
+                runtime: readRuntime(),
+              };
+            }, {});
+            return {
+              schema: "yunyu.environment-audit/1",
+              collectedAt: new Date().toISOString(),
+              durationMs: Date.now() - startedAt,
+              surface: padding,
+              network: { iceCandidates: results[3].candidates || [], iceNote: results[3].reason || "" },
+              userAgentData: results[0],
+            };
+          });
+        }
+
+        window.__yunyuCollectEnvironment = collectEnvironment;
+      })();
+    </script>
+  </body>
+</html>

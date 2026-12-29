@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f2ea" />
+    <meta name="description" content="通过邮箱验证创建云屿短视频工厂账号。" />
+    <link rel="icon" type="image/svg+xml" href="/web/favicon.svg" />
+    <link rel="stylesheet" href="/web/register.css" />
+    <script src="/web/register.js" defer></script>
+    <title>创建账号 - 云屿短视频工厂</title>
+  </head>
+  <body>
+    <main class="register-shell">
+      <a class="brand" href="/" aria-label="返回云屿官网首页">
+        <span class="brand-mark" aria-hidden="true">屿</span>
+        <span class="brand-copy"><strong>云屿短视频工厂</strong><small>内容运营与生产工作台</small></span>
+      </a>
+
+      <section class="register-layout" aria-labelledby="page-title">
+        <div class="register-intro">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>邮箱验证 · 安全注册</p>
+          <h1 id="page-title">创建你的<br /><em>工作台账号。</em></h1>
+          <p class="intro-copy">验证邮箱后即可创建普通账号。请使用你能正常收信的邮箱，验证码有效时间为 10 分钟。若暂时收不到验证码，也可以先下载客户端，或联系管理员开通账号。</p>
+          <div class="trust-note">
+            <span class="trust-symbol" aria-hidden="true">@</span>
+            <p><strong>邮箱用于确认账号归属</strong><small>我们不会在页面上显示你的密码，也不会通过邮件索取密码。</small></p>
+          </div>
+        </div>
+
+        <section class="form-card" aria-label="邮箱注册表单">
+          <div class="form-heading">
+            <div><p class="form-kicker">创建账号</p><h2>填写注册信息</h2></div>
+            <span class="step-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <form id="register-form" novalidate>
+            <label class="field" for="email">
+              <span>邮箱地址</span>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required aria-describedby="email-hint" />
+              <small id="email-hint" class="field-hint">验证码将发送到这个邮箱。</small>
+            </label>
+
+            <label class="field" for="code">
+              <span>邮箱验证码</span>
+              <span class="input-action-row">
+                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6}" placeholder="输入 6 位验证码" required />
+                <button id="send-code" class="send-code" type="button">获取验证码</button>
+              </span>
+              <small id="code-hint" class="field-hint">请查看收件箱；没有收到时也请检查垃圾邮件。</small>
+            </label>
+
+            <label class="field" for="password">
+              <span>设置密码</span>
+              <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="至少 12 位" required />
+              <small class="field-hint">至少 12 位，避免使用连续数字或重复字符。</small>
+            </label>
+
+            <label class="field" for="password-confirmation">
+              <span>确认密码</span>
+              <input id="password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="再次输入密码" required />
+            </label>
+
+            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+            <button id="submit-registration" class="submit-button" type="submit">验证邮箱并创建账号</button>
+          </form>
+
+          <div class="form-fallback" id="registration-fallback" aria-live="polite"><strong>邮箱服务暂未开通？</strong><p>当前若无法收到验证码，请联系管理员开通账号。你仍可以先下载 Windows 客户端了解产品。</p><div class="fallback-actions"><a href="/login">返回登录</a><a href="/download">下载 Windows 客户端</a></div></div>
+
+          <p class="login-prompt">已经有账号？<a href="/login">返回登录</a></p>
+        </section>
+      </section>
+
+      <footer class="page-footer"><a href="/">云屿短视频工厂</a><span>账号注册由邮箱验证保护</span></footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>连接云屿短视频工厂</title>
+  <style>
+    :root {
+      --bg: #fbf7ed;
+      --panel: rgba(255, 250, 241, .95);
+      --line: #27231d;
+      --muted: #63594d;
+      --accent: #f7cf61;
+      --primary: #c73f2b;
+      --ok: #3f7854;
+      --danger: #b42318;
+      --shadow: rgba(39, 35, 29, .22);
+      --font-display: "KaiTi", "STKaiti", "Microsoft YaHei", serif;
+      --font-body: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--line);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 1px 1px, rgba(39, 35, 29, .06) 1px, transparent 1.5px) 0 0 / 24px 24px,
+        linear-gradient(135deg, rgba(255,255,255,.66), rgba(255,255,255,0)),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 32px;
+    }
+    main {
+      width: min(980px, 100%);
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 9px 10px 0 -5px var(--shadow);
+      padding: 34px;
+      transform: rotate(-.18deg);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      border-bottom: 2px dashed rgba(99, 89, 77, .62);
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font: 400 38px/1.06 var(--font-display);
+      letter-spacing: 0;
+    }
+    p { margin: 0; color: var(--muted); line-height: 1.75; }
+    .stamp {
+      flex: 0 0 auto;
+      border: 2px dashed var(--ok);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--ok);
+      font: 700 13px/1 var(--font-mono);
+      transform: rotate(1deg);
+      background: rgba(63, 120, 84, .1);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      gap: 20px;
+    }
+    .box {
+      border: 2px solid rgba(99, 89, 77, .7);
+      border-radius: 14px;
+      padding: 20px;
+      background:
+        repeating-linear-gradient(0deg, rgba(222, 210, 183, .35) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(90deg, rgba(222, 210, 183, .28) 0 1px, transparent 1px 24px),
+        rgba(255, 250, 241, .76);
+    }
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+    .server {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 54px;
+      border: 2px solid rgba(99, 89, 77, .7);
+      border-radius: 10px;
+      padding: 0 14px;
+      font: 16px/1.2 var(--font-mono);
+      background: #fffaf1;
+      color: var(--line);
+      overflow-wrap: anywhere;
+    }
+    .server span:last-child {
+      color: var(--ok);
+      font: 800 12px/1 var(--font-body);
+      white-space: nowrap;
+    }
+    .server-config {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .server-config input {
+      min-width: 0;
+      min-height: 48px;
+      border: 2px solid rgba(99, 89, 77, .7);
+      border-radius: 10px;
+      background: #fffaf1;
+      color: var(--line);
+      padding: 0 14px;
+      font: 15px/1.2 var(--font-mono);
+      outline: none;
+    }
+    .server-config input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(199, 63, 43, .12);
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    button {
+      min-height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: #fffaf1;
+      color: var(--line);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 4px 5px 0 -3px var(--shadow);
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fffaf1;
+    }
+    button:active { transform: translateY(1px); box-shadow: 2px 3px 0 -2px var(--shadow); }
+    .status {
+      margin-top: 16px;
+      min-height: 66px;
+      border: 2px dashed rgba(99, 89, 77, .7);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-line;
+      color: var(--muted);
+      background: rgba(255, 250, 241, .7);
+    }
+    .status.ok { border-color: var(--ok); color: var(--ok); }
+    .status.bad { border-color: var(--danger); color: var(--danger); }
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+    .note {
+      margin-top: 16px;
+      padding: 14px;
+      border: 2px dashed #a97800;
+      border-radius: 10px;
+      background: rgba(247, 207, 97, .28);
+      transform: rotate(.35deg);
+    }
+    .note button {
+      margin-top: 10px;
+      width: 100%;
+    }
+    @media (max-width: 780px) {
+      body { padding: 14px; }
+      main { padding: 22px; }
+      header, .grid { grid-template-columns: 1fr; display: grid; }
+      .actions, .server-config { grid-template-columns: 1fr; }
+    }
+    /* v0.30 Open Design MCP offline state. */
+    :root {
+      --bg:#f3f3ef; --panel:#fff; --line:#20201e; --muted:#686862;
+      --accent:#f3e9e6; --primary:#b63b30; --ok:#397153; --danger:#b42318;
+      --shadow:rgba(31,31,29,.08); --font-display:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    }
+    body { min-height:100dvh; padding:clamp(12px,3vw,30px); background:var(--bg); overflow-x:hidden; }
+    main { width:min(1040px,100%); border:1px solid #d7d7d1; border-radius:10px; background:#fff; box-shadow:0 8px 30px var(--shadow); padding:clamp(18px,3vw,32px); transform:none; }
+    header { align-items:center; margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid #d7d7d1; }
+    h1 { margin-bottom:6px; font:760 clamp(22px,3vw,30px)/1.15 var(--font-display); letter-spacing:-.02em; }
+    p, ul { color:var(--muted); font-size:12px; line-height:1.7; }
+    .stamp { border:1px solid #a8c5b2; border-radius:8px; background:#edf5ef; padding:8px 10px; font-size:10px; transform:none; }
+    .grid { grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr); gap:12px; }
+    .box { border:1px solid #d7d7d1; border-radius:10px; background:#fafaf8; padding:clamp(14px,2vw,20px); }
+    .server { min-height:44px; border:1px solid #c8c8c2; border-radius:8px; background:#fff; padding:0 11px; font-size:13px; }
+    .server-config { grid-template-columns:minmax(0,1fr) 100px; gap:8px; margin-top:10px; }
+    .server-config input { min-height:40px; border:1px solid #c8c8c2; border-radius:8px; background:#fff; font-size:13px; }
+    .actions { gap:8px; margin-top:10px; }
+    button { min-height:40px; border:1px solid #c8c8c2; border-radius:8px; background:#fff; box-shadow:none; }
+    button.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+    button:active { transform:none; box-shadow:none; }
+    .status { min-height:58px; margin-top:10px; border:1px solid #c8c8c2; border-radius:8px; background:#fff; padding:11px; font-size:12px; }
+    .note { margin-top:12px; padding:11px; border:1px solid #e1cf9a; border-radius:8px; background:#fff9e8; transform:none; font-size:12px; }
+    @media (max-width:720px) {
+      .grid { grid-template-columns:1fr; }
+      header { display:flex; }
+    }
+    @media (max-width:480px) {
+      header { display:grid; }
+      .server-config,.actions { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main data-od-id="desktop-client-offline">
+    <header data-od-id="desktop-client-header">
+      <div>
+        <h1>云屿短视频工厂</h1>
+        <p>桌面客户端通过 HTTPS 连接远程服务器，登录、账号和权限由服务器统一管理。本机或局域网服务只用于开发和应急。</p>
+      </div>
+      <div class="stamp">DESKTOP CLIENT</div>
+    </header>
+
+    <section class="grid">
+      <div class="box" data-od-id="server-status-panel">
+        <span class="label">后端地址</span>
+        <div class="server">
+          <span id="serverUrl">尚未配置</span>
+          <span>服务器连接</span>
+        </div>
+        <div class="server-config">
+          <input id="serverInput" type="url" placeholder="https://你的远程服务器域名" autocomplete="url" />
+          <button id="saveServerBtn" type="button">保存地址</button>
+        </div>
+        <div class="actions">
+          <button id="probeBtn" type="button">重新连接后端</button>
+          <button id="openBtn" type="button" class="primary">进入工作台</button>
+        </div>
+        <div id="status" class="status">正在检查已配置的服务端...</div>
+      </div>
+
+      <aside class="box" data-od-id="server-start-guide">
+        <span class="label">使用前确认</span>
+        <ul>
+          <li>先填写远程服务器 HTTPS 域名并保存。</li>
+          <li>账号登录和授权由远程服务器统一处理。</li>
+          <li>如果出现登录页，直接使用系统账号登录。</li>
+          <li>如果连接失败，检查服务器地址、HTTPS 证书和网络状态。</li>
+        </ul>
+        <div id="updateNote" class="note">前端更新：等待连接服务后检查。</div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const serverUrl = document.getElementById("serverUrl");
+    const serverInput = document.getElementById("serverInput");
+    const statusBox = document.getElementById("status");
+    const updateNote = document.getElementById("updateNote");
+    const probeBtn = document.getElementById("probeBtn");
+    const openBtn = document.getElementById("openBtn");
+    const saveServerBtn = document.getElementById("saveServerBtn");
+
+    function setStatus(text, type = "") {
+      statusBox.textContent = text;
+      statusBox.className = `status ${type}`.trim();
+    }
+
+    async function loadConfig() {
+      const config = await window.YunyuClient.getConfig();
+      serverUrl.textContent = config.serverUrl || "尚未配置";
+      serverInput.value = config.customServerUrl || config.serverUrl || "";
+      await probe();
+      checkUpdate();
+    }
+
+    async function probe() {
+      setStatus("正在连接已配置的服务端...");
+      const result = await window.YunyuClient.probeServer();
+      if (result.serverUrl) serverUrl.textContent = result.serverUrl;
+      if (result.ok) {
+        setStatus(`连接成功：${result.serverUrl}\n可以进入工作台。`, "ok");
+      } else {
+        const candidates = result.candidates && result.candidates.length ? `\n已尝试：${result.candidates.join("、")}` : "";
+        setStatus(`${result.message || "连接失败"}${candidates}\n请检查地址并重试。`, "bad");
+      }
+      return result;
+    }
+
+    async function saveServer() {
+      const saved = await window.YunyuClient.saveServerUrl(serverInput.value.trim());
+      if (!saved.ok) {
+        setStatus(saved.message || "服务器地址格式不正确。", "bad");
+        return;
+      }
+      serverUrl.textContent = saved.serverUrl;
+      serverInput.value = saved.serverUrl;
+      setStatus(`已保存后端地址：${saved.serverUrl}\n正在重新连接...`);
+      await probe();
+      checkUpdate();
+    }
+
+    async function openServer() {
+      setStatus("正在进入工作台...");
+      const result = await window.YunyuClient.openServer();
+      if (!result.ok) {
+        setStatus(`${result.message || "连接失败"}\n请检查服务端地址并重试。`, "bad");
+      }
+    }
+
+    async function checkUpdate() {
+      const update = await window.YunyuClient.checkUpdate();
+      if (!update.ok) {
+        updateNote.textContent = `前端更新：${update.message || "暂不可用"}`;
+        return;
+      }
+      if (update.update_available && update.download_url) {
+        updateNote.textContent = "";
+        const text = document.createElement("div");
+        text.textContent = `前端更新：发现 v${update.latest_version}，可自动下载、覆盖原安装位置并重启客户端。`;
+        const button = document.createElement("button");
+        button.id = "downloadBtn";
+        button.type = "button";
+        button.textContent = "立即更新";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          button.textContent = "更新中...";
+          updateNote.firstChild.textContent = "前端更新：正在准备自动更新...";
+          const result = await window.YunyuClient.installUpdate();
+          if (!result.ok) {
+            button.disabled = false;
+            button.textContent = "重试更新";
+            updateNote.firstChild.textContent = `前端更新：${result.message || "自动更新失败"}`;
+          }
+        });
+        updateNote.appendChild(text);
+        updateNote.appendChild(button);
+      } else {
+        updateNote.textContent = `前端更新：当前已是最新版本 v${update.current_version || update.latest_version || ""}`;
+      }
+    }
+
+    if (window.YunyuClient.onUpdateProgress) {
+      window.YunyuClient.onUpdateProgress((payload) => {
+        if (!payload) return;
+        const button = document.getElementById("downloadBtn");
+        const text = updateNote.firstChild;
+        if (text) text.textContent = `前端更新：${payload.message || ""}`;
+        if (!button) return;
+        if (payload.phase === "download" && typeof payload.percent === "number") {
+          button.textContent = `下载 ${payload.percent}%`;
+        } else if (payload.phase === "verify") {
+          button.textContent = "正在校验";
+        } else if (payload.phase === "restart") {
+          button.textContent = "正在重启";
+        } else if (payload.phase === "error") {
+          button.disabled = false;
+          button.textContent = "重试更新";
+        }
+      });
+    }
+
+    probeBtn.addEventListener("click", probe);
+    openBtn.addEventListener("click", openServer);
+    saveServerBtn.addEventListener("click", saveServer);
+    serverInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") saveServer();
+    });
+
+    loadConfig();
+  </script>
+</body>
+</html>

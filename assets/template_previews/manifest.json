@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "source": "yunyu-project-generated",
+  "license": "Yunyu project internal distribution",
+  "contains_customer_media": false,
+  "contains_third_party_media": false,
+  "generator": "FFmpeg testsrc2 (self-generated, bundled for UI previews)",
+  "items": [
+    "editing-fast-talk",
+    "editing-emotion-story",
+    "editing-shop-visit",
+    "editing-product-showcase",
+    "editing-event-flash",
+    "video-photography-story",
+    "video-shop-visit",
+    "video-event-recap",
+    "video-product-detail"
+  ]
+}

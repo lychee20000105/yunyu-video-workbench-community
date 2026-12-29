@@ -1,0 +1,51 @@
+{
+  "name": "yunyu-shortvideo-factory",
+  "version": "1.4.76",
+  "description": "云屿摄影云端内容运营与短视频生产工作台",
+  "author": "云屿摄影",
+  "private": true,
+  "type": "commonjs",
+  "main": "desktop-app/main.js",
+  "scripts": {
+    "build:web": "vite build --config frontend/vite.config.mjs",
+    "dev:web": "vite --config frontend/vite.config.mjs",
+    "check:ui": "node scripts/playwright_check.js",
+    "check:ui:download": "node scripts/playwright_download_page_check.js",
+    "check:ui:home": "node scripts/playwright_homepage_check.js",
+    "check:ui:account-gate": "node scripts/playwright_account_gate_check.js",
+    "check:ui:account-archive": "node scripts/playwright_account_archive_check.js",
+    "check:client:experience": "node scripts/verify_client_account_experience.js",
+    "check:startup": "node scripts/playwright_startup_check.js",
+    "check:ui:full": "node scripts/playwright_full_ui_audit.js",
+    "check:electron:packaged": "node scripts/launch_packaged_electron_test.js && node scripts/verify_packaged_electron.js && node scripts/assert_packaged_electron_result.js",
+    "check:electron:scales": "node scripts/verify_packaged_electron_scales.js",
+    "check:electron:environment-audit": "electron scripts/environment_audit_probe_main.js",
+    "check:desktop:server-config": "node scripts/verify_desktop_server_config.js",
+    "check:doubao": ".venv\\Scripts\\python.exe scripts\\verify_doubao_voice.py",
+    "check:backend": ".venv\\Scripts\\python.exe -m compileall src scripts",
+    "check:security:v1420": ".venv\\Scripts\\python.exe scripts\\verify_v1420_hardening.py && node scripts\\verify_electron_update_limits.js",
+    "check:runtime:races": ".venv\\Scripts\\python.exe scripts\\verify_runtime_races.py",
+    "check:visibility": ".venv\\Scripts\\python.exe scripts\\verify_visibility_and_archive_boundaries.py",
+    "desktop:dev": "electron .",
+    "desktop:pack": "electron-builder --config desktop-app/electron-builder.yml",
+    "desktop:dir": "electron-builder --config desktop-app/electron-builder.yml --dir",
+    "check:client:update:prepare": "node scripts/prepare_windows_update_fixture.js",
+    "check:client:update": "node scripts/verify_windows_update_flow.js"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "motion": "^12.42.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "^39.8.5",
+    "electron-builder": "26.15.3",
+    "playwright": "^1.61.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7"
+  }
+}

@@ -1,0 +1,95 @@
+.compiled-labels .track-label-cell {
+  padding-inline: 6px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.compiled-tracks {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compiled-tracks .track-lane[data-hidden="true"] {
+  opacity: .45;
+}
+
+.compiled-tracks .track-empty {
+  position: sticky;
+  left: 8px;
+  margin-left: 8px;
+  line-height: 29px;
+  color: var(--ink-muted);
+}
+
+.compiled-tracks .track-dialogue,
+.compiled-tracks .track-piece {
+  position: absolute;
+  inset-block: 4px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 5px;
+  color: var(--ink-primary);
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+
+.compiled-tracks .track-dialogue {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+  overflow: hidden;
+}
+
+.compiled-tracks .track-dialogue span {
+  position: absolute;
+  padding-left: 6px;
+  border-left: 1px solid currentColor;
+}
+
+.compiled-tracks .track-cut {
+  position: absolute;
+  inset-block: 1px;
+  width: 2px;
+  background: var(--status-danger);
+}
+
+.compiled-tracks .track-aroll .track-piece {
+  color: #fff;
+  background: #286454;
+}
+
+.compiled-tracks .track-broll .track-piece {
+  color: #392309;
+  background: #efb965;
+}
+
+.compiled-tracks .track-piece:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.compiled-tracks .track-piece span {
+  position: sticky;
+  left: 0;
+  overflow: hidden;
+  margin-inline: 5px;
+  text-overflow: ellipsis;
+}
+
+.compiled-tracks .track-words span {
+  margin-inline: 1px;
+  text-overflow: clip;
+}
+
+.compiled-tracks .track-lock {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  border-radius: 4px;
+  padding: 1px;
+  color: var(--ink-primary);
+  background: var(--bg-card);
+}
